@@ -3,6 +3,7 @@ const choose = require("./choose");
 const main = document.querySelector("main"),
   dialog = document.querySelector("dialog");
 const feedback = require("./feedback");
+const { symbol, symbols } = require("./symbols");
 const status = {
   Stun: "No responses. Attacker takes another offense.",
   Concussion: "Skip next income.",
@@ -21,9 +22,9 @@ let game,
   paused = false,
   approved = false;
 let events = [];
-function button(label, run, cls = "", title = "") {
+function button(label, run, cls = "", title = "", pressed) {
   const id = events.push(run) - 1;
-  return `<button class="${cls}" data-action="${id}" title="${title}" ${run ? "" : "disabled"}>${label}</button>`;
+  return `<button class="${cls}" data-action="${id}" ${pressed === undefined ? "" : `aria-pressed="${pressed}"`} title="${title}" ${run ? "" : "disabled"}>${label}</button>`;
 }
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-action]");
@@ -63,12 +64,23 @@ function setup() {
         .join(""),
   );
 }
+const menu = document.querySelector("#menu");
+menu.onclick = () =>
+  menu.setAttribute(
+    "aria-expanded",
+    String(menu.getAttribute("aria-expanded") !== "true"),
+  );
+document.querySelector("nav").addEventListener("click", (e) => {
+  if (e.target.closest("#help, #new"))
+    menu.setAttribute("aria-expanded", "false");
+});
 document.querySelector("#new").onclick = setup;
 document.querySelector("#help").onclick = () =>
   popup(`<h2>How to play</h2>
-<p>Bring your opponent to zero health. Use New match to switch heroes or play both seats locally. Click a hero on the board to inspect their moves.</p>
-<p><b>Main I & II</b> · Click a card to read, sell or play it. Buy upgrades with combat points (CP). Sell down to six before ending your turn. After the first turn, income adds one card and one CP.</p>
-<p><b>Offense</b> · Roll up to three times. Click dice to hold them between rolls. Choose a glowing ability to attack. Straights need four or five consecutive numbers. Add attack modifiers before defense.</p>
+<p>Bring your opponent to zero health. Use New match to switch heroes or play both seats locally. Tap a hero on the board to inspect their moves.</p>
+${state.players.map((p) => `<p><b>${p.name}</b> · ${p.symbols.map((s) => symbol(s) + " " + s).join(" · ")}</p>`).join("")}
+<p><b>Main I & II</b> · Tap a card to read, sell or play it. Buy upgrades with combat points (CP). Sell down to six before ending your turn. After the first turn, income adds one card and one CP.</p>
+<p><b>Offense</b> · Roll up to three times. Tap a die to hold it. Tap again to release it. Only unheld dice reroll. Choose a glowing ability to attack. Straights need four or five consecutive numbers. Add attack modifiers before defense.</p>
 <p><b>Defense</b> · Roll once if allowed. Apply the defense, then use prevention cards or Evasive before resolving. Ultimate attacks and Stun lock out responses once activated.</p>
 <p>Use Pause CPU to play instant cards. The computer waits for your available roll reactions. In local play, switch hands to respond.</p>
 ${Object.entries(status)
@@ -128,13 +140,13 @@ function board(p, actions) {
     );
     const show = () =>
       popup(
-        `${illustration}<small>${p.name} · ${a.defense ? "Defense" : a.ultimate ? "Ultimate" : "Offense"}</small><h2>${title}</h2><b class="gold">${a.dice}</b><p>${a.text}</p>` +
+        `${illustration}<small>${p.name} · ${a.defense ? "Defense" : a.ultimate ? "Ultimate" : "Offense"}</small><h2>${title}</h2><b class="gold">${symbols(a.dice)}</b><p>${symbols(a.text)}</p>` +
           (action
             ? button("Activate " + title, () => send(action), "primary")
             : ""),
       );
     return button(
-      `${illustration}<div><strong>${title}</strong><span>${a.dice}</span></div>`,
+      `${illustration}<div><strong>${title}</strong><span>${a.defense ? "Roll " + a.defense + " dice" : symbols(a.dice)}</span></div>`,
       show,
       "tile t" + i + (action ? " ready" : "") + (a.defense ? " defense" : ""),
       a.text,
@@ -177,8 +189,8 @@ function inspect(p, c, actions) {
   const selected = () =>
     group()[Number(dialog.querySelector("#second")?.value || 0)].play;
   const sell = actions.find((a) => a.type === "Sell" && a.value === c.name);
-  popup(`${cardArt(p, c)}<small>${c.kind} · ${c.cost} CP</small><h2>${c.name}</h2><b class="gold">${c.dice || ""}</b><p>${c.text}</p>
- ${c.extra ? `<h3>${c.extra.name}</h3><b>${c.extra.dice}</b><p>${c.extra.text}</p>` : ""}
+  popup(`${cardArt(p, c)}<small>${c.kind} · ${c.cost} CP</small><h2>${c.name}</h2><b class="gold">${symbols(c.dice || "")}</b><p>${symbols(c.text)}</p>
+ ${c.extra ? `<h3>${c.extra.name}</h3><b>${symbols(c.extra.dice)}</b><p>${symbols(c.extra.text)}</p>` : ""}
  ${plays.length > 1 ? '<select aria-label="Choose target">' + options([...groups.keys()]) + "</select>" : ""}
  ${groups.size < plays.length ? '<select id="second" aria-label="Second die"></select>' : ""}
  ${button("Play" + (plays.length === 1 && plays[0].label !== "Play" ? " · " + plays[0].label : ""), plays.length ? () => send(selected()) : null, "primary")}
@@ -235,7 +247,9 @@ function render() {
         : phase === "Main II" && players[0].hand.length > 6
           ? "Sell down to six cards"
           : phase === "Offense" && dice.length
-            ? "Hold dice or choose a glowing ability"
+            ? rolls
+              ? "Tap dice to hold or pick a glowing ability"
+              : "Choose a glowing ability or pass"
             : phase === "Attack"
               ? "Play attack modifiers before continuing"
               : phase === "Response"
@@ -248,34 +262,38 @@ function render() {
   const heroes = [...players].sort((a, b) => a.art.localeCompare(b.art));
   main.innerHTML = `<section class="arena">
  ${stats(heroes[0])}
- <section class="moves"><div class="caption"><strong>${current.name} abilities</strong><span>${current.symbols.map((s, i) => ["1–3", "4–5", "6"][i] + " " + s).join(" · ")}</span></div>
+ <section class="moves"><div class="caption"><strong>${current.name} abilities</strong><span>${current.symbols.map((s, i) => ["1–3", "4–5", "6"][i] + " " + symbol(s)).join(" · ")}</span></div>
  ${board(current, allowed)}</section>
  ${stats(heroes[1])}</section>
- <div class="tray"><div class="row"><small>Turn ${state.turn} · ${players[0].name}</small><small>${roller ? rolls + " rolls left" : ""}</small></div>
+ <div class="tray"><div class="row"><small>Turn ${state.turn} · ${players[0].name}</small><small>${roller ? rolls + (rolls === 1 ? " roll left" : " rolls left") : ""}</small></div>
  <div class="controls"><div><h2>${state.result || phase}</h2><span aria-live="polite">${hint}</span></div>
  <div class="dice">${
    dice
      .map((n, i) =>
        button(
-         "<b>" +
-           n +
-           "</b><span>" +
-           roller.symbols[n <= 3 ? 0 : n <= 5 ? 1 : 2] +
-           "</span>",
+         `<b>${n}</b>${symbol(roller.symbols[n <= 3 ? 0 : n <= 5 ? 1 : 2])}${held.has(i) ? '<i aria-hidden="true">✓</i>' : ""}`,
          !cpu && rolls
            ? () => {
+               const keyboard =
+                 document.activeElement === main.querySelectorAll(".die")[i] &&
+                 document.activeElement.matches(":focus-visible");
                held.has(i) ? held.delete(i) : held.add(i);
                render();
+               if (keyboard)
+                 main
+                   .querySelectorAll(".die")
+                   [i].focus({ preventScroll: true });
              }
            : null,
          "die " + (held.has(i) ? "held" : ""),
          held.has(i) ? "Release" : "Hold",
+         held.has(i),
        ),
      )
      .join("") || `<span class="last">${state.history.at(-1)}</span>`
  }</div>
  <div class="buttons">${state.result ? button("Play again", setup, "primary") : ""}
- ${!cpu && roller && rolls ? button(dice.length ? "Reroll " + (dice.length - held.size) : "Roll dice", roll ? () => send(roll) : null, "primary") : ""}
+ ${!cpu && roller && rolls ? button(dice.length ? (held.size === dice.length ? "All held" : "Reroll " + (dice.length - held.size)) : "Roll dice", roll ? () => send(roll) : null, "primary") : ""}
  ${extras.map((a) => button(a.label, () => send(a), a.type === "Advance" && roll ? "" : "primary")).join("")}
  ${
    reaction
