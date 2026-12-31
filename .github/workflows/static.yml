@@ -42,7 +42,7 @@ jobs:
           npm run build
           mkdir -p site/src/assets
           cp index.html style.css game.js site/
-          cp -r src/assets/images site/src/assets/
+          cp -r src/assets/images src/assets/audio src/assets/fonts site/src/assets/
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
