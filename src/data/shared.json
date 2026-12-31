@@ -1,0 +1,92 @@
+{
+  "Six-It!": {
+    "cost": 1,
+    "kind": "Roll",
+    "text": "Change the value of one of your dice to a 6."
+  },
+  "Better D!": {
+    "cost": 0,
+    "kind": "Roll",
+    "text": "A chosen player may perform an additional Roll Attempt of up to five dice during their Defensive Roll Phase."
+  },
+  "Helping Hand!": {
+    "cost": 1,
+    "kind": "Roll",
+    "text": "Select one of your opponent’s dice and force them to re-roll it."
+  },
+  "One More Time!": {
+    "cost": 1,
+    "kind": "Roll",
+    "text": "A chosen player may perform an additional Roll Attempt of up to five dice during their Offensive Roll Phase."
+  },
+  "Samesies!": {
+    "cost": 1,
+    "kind": "Roll",
+    "text": "Change the value of one of your dice to be identical to the value of another one of your dice (that was rolled within the same phase and for the same purpose)."
+  },
+  "So Wild!": {
+    "cost": 2,
+    "kind": "Roll",
+    "text": "Change the value of any one die."
+  },
+  "Try, Try Again!": {
+    "cost": 1,
+    "kind": "Roll",
+    "text": "You or a chosen teammate may re-roll up to two dice (can be the same die twice in a row or two different dice)."
+  },
+  "Twice As Wild!": {
+    "cost": 3,
+    "kind": "Roll",
+    "text": "Change the values of any two dice."
+  },
+  "Not This Time!": {
+    "cost": 1,
+    "kind": "Roll",
+    "text": "A chosen player prevents 6 incoming dmg."
+  },
+  "Getting Paid!": {
+    "cost": 0,
+    "kind": "Instant",
+    "text": "Gain 2 CP."
+  },
+  "Tip It!": {
+    "cost": 1,
+    "kind": "Instant",
+    "text": "Increase or decrease any die by the value of 1 (a value of 1 cannot be decreased and a value of 6 cannot be increased)."
+  },
+  "Buh, Bye!": {
+    "cost": 2,
+    "kind": "Instant",
+    "text": "Remove a status effect token from a chosen player."
+  },
+  "Double Up!": {
+    "cost": 1,
+    "kind": "Instant",
+    "text": "Draw 2 cards."
+  },
+  "Triple Up!": {
+    "cost": 2,
+    "kind": "Instant",
+    "text": "Draw 3 cards."
+  },
+  "Get That Outta Here!": {
+    "cost": 1,
+    "kind": "Main",
+    "text": "Remove a status effect token from a chosen player."
+  },
+  "Vegas Baby!": {
+    "cost": 0,
+    "kind": "Main",
+    "text": "Roll 1 die. Gain ½ the value as CP (rounded up)."
+  },
+  "What Status Effects?": {
+    "cost": 2,
+    "kind": "Main",
+    "text": "Remove all status effect tokens from a chosen player."
+  },
+  "Transference!": {
+    "cost": 2,
+    "kind": "Main",
+    "text": "Transfer 1 status effect token from a chosen player to another chosen player."
+  }
+}

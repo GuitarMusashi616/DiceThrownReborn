@@ -1,0 +1,142 @@
+{
+  "board": {
+    "Longbow": {
+      "dice": "3 / 4 / 5 Arrows",
+      "text": "Deal 4 / 5 / 7 dmg."
+    },
+    "Demising Shot": {
+      "dice": "3 Arrows + 2 Moons",
+      "text": "Inflict Targeted. Then deal 4 dmg."
+    },
+    "Covered Shot": {
+      "dice": "2 Arrows + 3 Feet",
+      "text": "Gain Evasive. Deal 7 dmg."
+    },
+    "Exploding Arrow": {
+      "dice": "1 Arrow + 3 Moons",
+      "text": "Roll 5 dice. Deal 3 dmg + 1 × Arrow + 1 × Foot dmg. Additionally, opponent loses 1 CP × Moon. Inflict Blind."
+    },
+    "Entangling Shot": {
+      "dice": "Small Straight",
+      "text": "Inflict Entangle. Deal 7 dmg."
+    },
+    "Eclipse": {
+      "dice": "4 Moons",
+      "text": "Inflict Blind, Entangle & Targeted. Then deal 7 dmg."
+    },
+    "Blinding Shot": {
+      "dice": "Large Straight",
+      "text": "Inflict Blind. Gain Evasive. Deal 8 dmg."
+    },
+    "Missed Me": {
+      "dice": "Defense Roll 5 dice",
+      "text": "On 2 Feet, prevent ½ dmg (rounded up). For every 2 Arrows, deal 1 dmg."
+    },
+    "Lunar Eclipse!": {
+      "dice": "5 Moons",
+      "text": "Gain Evasive. Inflict Blind, Entangle & Targeted. Then deal 12 dmg."
+    }
+  },
+  "cards": {
+    "Evade!": {
+      "cost": 1,
+      "kind": "Instant",
+      "text": "A chosen player gains Evasive."
+    },
+    "Volley!": {
+      "cost": 1,
+      "kind": "Roll",
+      "text": "Roll 5 dice. Add 1 × Arrow dmg. Inflict Entangle."
+    },
+    "Take That!": {
+      "cost": 0,
+      "kind": "Roll",
+      "text": "Roll 1 die. On Arrow, add 2 dmg. On Foot, inflict Entangle. On Moon, inflict Blind."
+    },
+    "Moon Magic!": {
+      "cost": 4,
+      "kind": "Main",
+      "text": "Gain Evasive. Inflict Blind, Entangle, & Targeted on a chosen opponent."
+    },
+    "Missed Me II": {
+      "cost": 3,
+      "kind": "Upgrade",
+      "dice": "Defense Roll 5 dice",
+      "text": "On 2 Feet, prevent ½ dmg (rounded up). Deal 1 × Arrow dmg."
+    },
+    "Eclipse II": {
+      "cost": 2,
+      "kind": "Upgrade",
+      "dice": "4 Moons",
+      "text": "Inflict Blind, Entangle, & Targeted. Then deal 9 dmg.",
+      "extra": {
+        "name": "Moon Shadow",
+        "dice": "3 Moons",
+        "text": "Gain Evasive. Inflict Blind, Entangle, & Targeted."
+      }
+    },
+    "Blinding Shot II": {
+      "cost": 2,
+      "kind": "Upgrade",
+      "dice": "Large Straight",
+      "text": "Inflict Blind. Gain Evasive. Deal 10 dmg.",
+      "extra": {
+        "name": "Lunar Blessing",
+        "dice": "1 Arrow + 2 Feet + 1 Moon",
+        "text": "Gain 3 Evasive. Inflict Entangle."
+      }
+    },
+    "Entangling Shot II": {
+      "cost": 2,
+      "kind": "Upgrade",
+      "dice": "Small Straight",
+      "text": "Inflict Entangle. Deal 9 dmg."
+    },
+    "Exploding Arrow III": {
+      "cost": 3,
+      "kind": "Upgrade",
+      "dice": "1 Arrow + 3 Moons",
+      "text": "Roll 5 dice. Deal 3 dmg + 1 × Arrow + 2 × Foot dmg. Additionally, opponent loses 1 CP × Moon. Inflict Blind & Entangle."
+    },
+    "Exploding Arrow II": {
+      "cost": 2,
+      "kind": "Upgrade",
+      "dice": "1 Arrow + 3 Moons",
+      "text": "Roll 5 dice. Deal 3 dmg + 1 × Arrow + 2 × Foot dmg. Additionally, opponent loses 1 CP × Moon. Inflict Blind."
+    },
+    "Covered Shot II": {
+      "cost": 2,
+      "kind": "Upgrade",
+      "dice": "2 Arrows + 3 Feet",
+      "text": "Gain Evasive. Deal 9 dmg.",
+      "extra": {
+        "name": "Evasive Action",
+        "dice": "3 Feet",
+        "text": "A chosen player gains Evasive. Deal 2 undefendable dmg."
+      }
+    },
+    "Demising Shot II": {
+      "cost": 2,
+      "kind": "Upgrade",
+      "dice": "3 Arrows + 2 Moons",
+      "text": "Inflict Targeted. Then deal 6 dmg.",
+      "extra": {
+        "name": "Focus",
+        "dice": "2 Arrows + 1 Moon",
+        "text": "Inflict Targeted & Entangle on a chosen opponent."
+      }
+    },
+    "Longbow III": {
+      "cost": 3,
+      "kind": "Upgrade",
+      "dice": "3 / 4 / 5 Arrows",
+      "text": "Deal 5 / 7 / 9 dmg. On 3-of-a-kind (#’s), inflict Entangle."
+    },
+    "Longbow II": {
+      "cost": 2,
+      "kind": "Upgrade",
+      "dice": "3 / 4 / 5 Arrows",
+      "text": "Deal 4 / 6 / 8 dmg. On 4-of-a-kind (#’s), inflict Entangle."
+    }
+  }
+}

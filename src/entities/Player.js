@@ -1,217 +1,150 @@
 // @ts-check
-
-const Ability = require("./Ability");
-const Card = require("./Card");
-const Die = require("./Die");
-const DiceCounter = require("./common/DiceCounter");
 const PendingEffect = require("./common/PendingEffect");
-const StatusEffect = require("./StatusEffect");
-
+const { Ability } = require("./Ability");
+const shared = require("../data/shared.json");
+/** @typedef {{name:string,dice:string,text:string}} Extra */
+/** @typedef {{cost:number,kind:string,text:string,dice?:string,extra?:Extra,afterAttack?:boolean}} Card */
+/** @typedef {{name:string,art:string,symbols:string[],board:Record<string,{dice:string,text:string}>,cards:Record<string,Card>,rules:Record<string,import('./Ability').Rule>}} Hero */
 class Player {
-    static numInstances = 0;
-
-    /**
-     * 
-     * @param {string} name 
-     * @param {DiceCounter} diceCounter 
-     * @param {PendingEffect} pendingEffect
-     */
-    constructor(name, diceCounter, pendingEffect) {
-        this.name = name;
-        this.curHealth = 100;
-        this.maxHealth = 100;
-        this.cards = {};
-        this.abilities = {};
-        this.statusEffects = {};
-        this.diceCounter = diceCounter;
-        this.pendingEffect = pendingEffect;
-        this.id = Player.numInstances;
-        Player.numInstances++;
+  pending = new PendingEffect();
+  maxHealth = 60;
+  _health = 50;
+  _cp = 2;
+  /** @type {Record<string,number>} */
+  status = {};
+  /** @type {Map<string,InstanceType<typeof Ability>>} */
+  abilities = new Map();
+  /** @type {string[]} */
+  hand = [];
+  /** @type {string[]} */
+  discard = [];
+  /** @param {Hero} hero @param {()=>number} random @param {(message:string)=>void} log */
+  constructor(hero, random, log) {
+    this.hero = hero;
+    this.name = hero.name;
+    this.random = random;
+    this.log = log;
+    /** @type {Record<string,Card>} */
+    this.cards = { ...hero.cards, ...shared };
+    this.deck = Object.keys(this.cards);
+    for (const [name, info] of Object.entries(hero.board))
+      this.abilities.set(name, new Ability(name, hero.rules[name], info, 1));
+    this.shuffle();
+    this.draw(4);
+  }
+  get health() {
+    return this._health;
+  }
+  set health(n) {
+    this._health = Math.max(0, Math.min(this.maxHealth, n));
+  }
+  get cp() {
+    return this._cp;
+  }
+  set cp(n) {
+    this._cp = Math.max(0, Math.min(15, n));
+  }
+  shuffle() {
+    for (let i = this.deck.length - 1; i > 0; i--) {
+      const j = Math.floor(this.random() * (i + 1));
+      [this.deck[i], this.deck[j]] = [this.deck[j], this.deck[i]];
     }
-
-    /**
-     * 
-     * @returns {string}
-     */
-    getName() {
-        return this.name;
+  }
+  /** @param {number} n */
+  draw(n) {
+    while (n--) {
+      if (!this.deck.length) {
+        this.deck = this.discard.splice(0);
+        this.shuffle();
+      }
+      const card = this.deck.pop();
+      if (card) this.hand.push(card);
     }
-
-    getCurHealth() {
-        return this.curHealth;
+  }
+  /** @param {string} name */
+  upgrade(name) {
+    const base = name.replace(/ III?$/, "");
+    const level = name.endsWith(" III") ? 3 : 2;
+    const current = this.abilities.get(base);
+    const discount =
+      current && current.level === 2 && level === 3
+        ? this.cards[base + " II"].cost
+        : 0;
+    return {
+      base,
+      level,
+      cost: this.cards[name].cost - discount,
+      allowed: !!current && current.level < level,
+    };
+  }
+  /** @param {string} name @param {boolean} sell */
+  spend(name, sell) {
+    const i = this.hand.indexOf(name);
+    if (i < 0) throw Error("Card not in hand");
+    const card = this.cards[name],
+      upgrade = !sell && card.kind === "Upgrade";
+    const { base, level, cost, allowed } = this.upgrade(name);
+    const price = sell ? -1 : upgrade ? cost : card.cost;
+    if (price > this.cp || (upgrade && !allowed))
+      throw Error("Unavailable card");
+    this.hand.splice(i, 1);
+    this.cp -= price;
+    if (!upgrade) this.discard.push(name);
+    else {
+      this.abilities.set(
+        base,
+        new Ability(
+          base,
+          this.hero.rules[base],
+          { dice: card.dice, text: card.text },
+          level,
+        ),
+      );
+      const extra = card.extra;
+      if (extra)
+        this.abilities.set(
+          extra.name,
+          new Ability(extra.name, this.hero.rules[extra.name], extra, 1),
+        );
     }
-
-    getMaxHealth() {
-        return this.maxHealth;
-    }
-
-    /**
-     * 
-     * @param {Ability} ability 
-     */
-    addAbility(ability) {
-        this.abilities[ability.id] = ability;
-    }
-
-    /**
-     * 
-     * @param {number} abilityId 
-     * @returns {Ability | undefined}
-     */
-    getAbility(abilityId) {
-        return this.abilities[abilityId];
-    }
-
-    /**
-     * 
-     * @param {Card} card 
-     */
-    addCard(card) {
-        this.cards[card.id] = card;
-    }
-
-    /**
-     * 
-     * @param {StatusEffect} statusEffect 
-     */
-    addStatusEffect(statusEffect) {
-        this.statusEffects[statusEffect.id] = statusEffect;
-    }
-
-    /**
-     * 
-     * @param {number} statusEffectId 
-     * @returns {StatusEffect}
-     */
-    getStatusEffect(statusEffectId) {
-        return this.statusEffects[statusEffectId];
-    }
-
-    /**
-     * @returns {number}
-     */
-    get health() {
-        return this.curHealth;
-    }
-
-    /** 
-     * @param {number} value
-     */
-    set health(value) {
-        this.curHealth = value;
-        if (this.curHealth < 0) {
-            this.curHealth = 0;
-        }
-        if (this.curHealth > this.maxHealth) {
-            this.curHealth = this.maxHealth;
-        }
-    }
-
-    /**
-     * 
-     * @param {Die[]} dice 
-     */
-    display(dice) {
-        this.diceCounter.display(dice);
-    }
-
-    // /**
-    //  * 
-    //  * @param {PendingEffect} pendingEffect 
-    //  */
-    //  set pending(pendingEffect) {
-    //     this.pendingEffect = pendingEffect;
-    // }
-
-    // /**
-    //  * 
-    //  * @returns {PendingEffect}
-    //  */
-    // get pending() {
-    //     return this.pendingEffect;
-    // }
-
-    displayPending() {
-        console.log(this.pendingEffect);
-    }
-
-    resolvePending() {
-        this.health += (this.pendingEffect.heal - this.pendingEffect.damage - this.pendingEffect.undefendable)
-
-        this.pendingEffect.statusEffects.forEach(effect => {
-            this.statusEffects[effect.id] = effect;
-        })
-        this.pendingEffect.reset();
-    }
-
-    // resetPending() {
-    //     this.pendingEffect.reset();
-    // }
-
-    /**
-     * 
-     * @param {number} dmg 
-     */
-    set pendingDamage(dmg) {
-        this.pendingEffect.damage = dmg;
-    }
-
-    /**
-     * 
-     * @returns {number}
-     */
-    get pendingDamage() {
-        return this.pendingEffect.damage;
-    }
-
-    /**
-     * 
-     * @param {number} dmg 
-     */
-    set pendingUndefendable(dmg) {
-        this.pendingEffect.undefendable = dmg;
-    }
-
-    /**
-     * 
-     * @returns {number}
-     */
-    get pendingUndefendable() {
-        return this.pendingEffect.undefendable;
-    }
-
-
-    /**
-     * 
-     * @param {number} heal 
-     */
-    set pendingHeal(heal) {
-        this.pendingEffect.heal = heal
-    }
-
-    /**
-     * 
-     * @returns {number}
-     */
-    get pendingHeal() {
-        return this.pendingEffect.heal;
-    }
-
-    /**
-     * 
-     * @param {StatusEffect[]} value 
-     */
-    set pendingEffects(value) {
-        this.pendingEffect.statusEffects = value;
-    }
-
-    /**
-     * 
-     * @returns {StatusEffect[]}
-     */
-    get pendingEffects() {
-        return this.pendingEffect.statusEffects;
-    }
+  }
+  /** @param {number} n */
+  bonus(n) {
+    const dice = Array.from(
+      { length: n },
+      () => Math.floor(this.random() * 6) + 1,
+    );
+    this.log(this.name + " rolled " + dice.join(" · "));
+    return dice;
+  }
+  /** @param {string} token */
+  gain(token) {
+    this.status[token] = Math.min(
+      token === "Evasive" ? 3 : 1,
+      (this.status[token] || 0) + 1,
+    );
+  }
+  /** @param {string} token */
+  lose(token) {
+    if (this.status[token] && !--this.status[token]) delete this.status[token];
+  }
+  /** @param {string[]} tokens */
+  queue(...tokens) {
+    this.pending.statuses.push(...tokens);
+  }
+  /** @param {number} damage @param {boolean} [pierce] */
+  hit(damage, pierce = false) {
+    const targeted =
+      this.status.Targeted || this.pending.statuses.includes("Targeted");
+    this.pending[pierce ? "undefendable" : "damage"] +=
+      damage + (targeted ? 2 : 0);
+  }
+  resolvePending() {
+    const p = this.pending;
+    this.health += p.heal - p.total;
+    this.cp -= p.cpLoss;
+    p.statuses.forEach((t) => this.gain(t));
+    this.pending = new PendingEffect();
+  }
 }
-
 module.exports = Player;

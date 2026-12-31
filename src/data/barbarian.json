@@ -1,0 +1,133 @@
+{
+  "board": {
+    "Smack": {
+      "dice": "3 / 4 / 5 Swords",
+      "text": "Deal 4 / 6 / 8 dmg."
+    },
+    "Sturdy Blow": {
+      "dice": "2 Swords + 2 Bursts",
+      "text": "Deal 4 undefendable dmg."
+    },
+    "Fortitude": {
+      "dice": "3 / 4 / 5 Hearts",
+      "text": "Heal 4 / 5 / 6."
+    },
+    "Overpower": {
+      "dice": "3 Swords + 2 Bursts",
+      "text": "Roll 3 dice. Then deal dmg equal to the total roll value. If the roll value is at least 14, inflict Concussion."
+    },
+    "Mighty Blow": {
+      "dice": "Small Straight",
+      "text": "Deal 9 dmg."
+    },
+    "Crit Bash": {
+      "dice": "4 Bursts",
+      "text": "Inflict Stun. Then deal 5 undefendable dmg."
+    },
+    "Reckless": {
+      "dice": "Large Straight",
+      "text": "Deal 15 dmg, receive 4 dmg in return. (Return dmg only applies if at least 1 dmg was dealt successfully.)"
+    },
+    "Thick Skin": {
+      "dice": "Defense Roll 3 dice",
+      "text": "Heal 2 × Heart."
+    },
+    "Rage!": {
+      "dice": "5 Bursts",
+      "text": "Inflict Stun. Deal 15 dmg."
+    }
+  },
+  "cards": {
+    "Feelin’ Good!": {
+      "cost": 0,
+      "kind": "Instant",
+      "text": "Roll 3 dice. Heal 1 + 2 × Heart."
+    },
+    "Get Some!": {
+      "cost": 2,
+      "kind": "Roll",
+      "text": "Roll 5 dice. Add 1 × Sword dmg. Inflict Concussion."
+    },
+    "Head Bash!": {
+      "afterAttack": true,
+      "cost": 0,
+      "kind": "Roll",
+      "text": "If you successfully dealt at least 8 dmg to an opponent after their defense concluded, play this card to inflict Concussion."
+    },
+    "Concuss!": {
+      "cost": 1,
+      "kind": "Main",
+      "text": "Inflict Concussion on a chosen opponent."
+    },
+    "Thick Skin II": {
+      "cost": 3,
+      "kind": "Upgrade",
+      "dice": "Defense Roll 4 dice",
+      "text": "Heal 2 × Heart. On 2 Hearts, you may also prevent 1 incoming status effect."
+    },
+    "Reckless II": {
+      "cost": 2,
+      "kind": "Upgrade",
+      "dice": "Large Straight",
+      "text": "Deal 20 dmg, receive 5 dmg in return. (Return dmg only applies if at least 1 dmg was dealt successfully.)"
+    },
+    "Overpower II": {
+      "cost": 2,
+      "kind": "Upgrade",
+      "dice": "3 Swords + 2 Bursts",
+      "text": "Roll 3 dice. Then deal dmg equal to the total roll value. If the roll value is at least 10, inflict Concussion.",
+      "extra": {
+        "name": "War Cry",
+        "dice": "2 Swords + 2 Hearts",
+        "text": "Heal 2. Deal 2 undefendable dmg."
+      }
+    },
+    "Fortitude II": {
+      "cost": 2,
+      "kind": "Upgrade",
+      "dice": "3 / 4 / 5 Hearts",
+      "text": "Heal 5 / 6 / 7. On 3-of-a-kind (#’s), you may also remove one status effect from yourself."
+    },
+    "Crit Bash II": {
+      "cost": 2,
+      "kind": "Upgrade",
+      "dice": "4 Bursts",
+      "text": "Inflict Stun. Then deal 7 undefendable dmg.",
+      "extra": {
+        "name": "Crit Smash",
+        "dice": "3 Bursts",
+        "text": "Inflict Concussion. Then deal 2 undefendable dmg."
+      }
+    },
+    "Mighty Blow II": {
+      "cost": 2,
+      "kind": "Upgrade",
+      "dice": "Small Straight",
+      "text": "Deal 8 undefendable dmg."
+    },
+    "Sturdy Blow III": {
+      "cost": 2,
+      "kind": "Upgrade",
+      "dice": "2 Swords + 2 Bursts",
+      "text": "Deal 6 undefendable dmg."
+    },
+    "Sturdy Blow II": {
+      "cost": 1,
+      "kind": "Upgrade",
+      "dice": "2 Swords + 2 Bursts",
+      "text": "Deal 5 undefendable dmg."
+    },
+    "Smack III": {
+      "cost": 3,
+      "kind": "Upgrade",
+      "dice": "3 / 4 / 5 Swords",
+      "text": "Deal 6 / 8 / 10 dmg. On 4-of-a-kind (#’s), this Attack becomes undefendable."
+    },
+    "Smack II": {
+      "cost": 2,
+      "kind": "Upgrade",
+      "dice": "3 / 4 / 5 Swords",
+      "text": "Deal 5 / 7 / 9 dmg. On 4-of-a-kind (#’s), this Attack becomes undefendable."
+    }
+  }
+}

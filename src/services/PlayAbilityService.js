@@ -1,35 +1,21 @@
 // @ts-check
-
-const DieRepo = require("../entities/DieRepo");
-const PlayerRepo = require("../entities/PlayerRepo");
-const PlayAbilityCommand = require("./PlayAbilityCommand");
-
-class PlayAbilityService {
-    /**
-     * 
-     * @param {PlayerRepo} playerRepo 
-     * @param {DieRepo} dieRepo 
-     */
-    constructor(playerRepo, dieRepo) {
-        this.playerRepo = playerRepo;
-        this.dieRepo = dieRepo;
-    }
-
-    /**
-     * 
-     * @param {PlayAbilityCommand} command 
-     */
-    handle(command) {
-        const player = this.playerRepo.get(command.playerId);
-        const opponent = this.playerRepo.get(command.opponentId);
-        const dice = this.dieRepo.getDice(command.diceIds);
-
-        const ability = player.getAbility(command.abilityId);
-        if (ability === undefined) {
-            return;
-        }
-        ability.play(player, opponent, dice);
-    }
+class PlayAbilityCommand {
+  /** @param {{id:string, actor:string, value?:string, option?:string}} data */
+  constructor({ id, actor, value, option }) {
+    this.id = id;
+    this.actor = actor;
+    this.value = value;
+    this.option = option;
+  }
 }
-
-module.exports = PlayAbilityService;
+class PlayAbilityService {
+  /** @param {import('./MatchQueryService').Matches} matches */
+  constructor(matches) {
+    this.matches = matches;
+  }
+  /** @param {PlayAbilityCommand} command */
+  handle({ id, actor, value, option }) {
+    this.matches.get(id).perform({ type: "PlayAbility", actor, value, option });
+  }
+}
+module.exports = { Command: PlayAbilityCommand, Service: PlayAbilityService };

@@ -1,0 +1,12 @@
+{
+  "name": "dice-thrown-reborn",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/view/browser.js --bundle --minify --outfile=game.js",
+    "test": "node --test test/*.test.js",
+    "start": "node src/console/main.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
