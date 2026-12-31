@@ -106,14 +106,14 @@ nav button,
 .handbar button {
   font-size: 13px;
 }
-[aria-pressed] {
+nav [aria-pressed] {
   background: none;
   border: none;
   box-shadow: none;
   color: #edc998;
   padding: 7px;
 }
-[aria-pressed="false"] {
+nav [aria-pressed="false"] {
   color: #b7a699;
 }
 #new,
@@ -362,16 +362,83 @@ h2 {
   padding: 4px 0;
   border-radius: 12px;
 }
-.die b {
-  font: bold 29px Georgia;
+
+.face {
+  width: 1.45em;
+  height: 1.45em;
+  vertical-align: middle;
+  filter: drop-shadow(0 1px 1px #0007);
+  pointer-events: none;
 }
-.die span {
-  display: block;
-  color: inherit;
-  font-size: 12px;
+.tile div span {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.die {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 2px 0;
+}
+.die b {
+  font: bold 19px Georgia;
+}
+.die .face {
+  width: 31px;
+  height: 31px;
+}
+.die i {
+  position: absolute;
+  right: -4px;
+  top: -5px;
+  color: white;
+  background: #075646;
+  border: 1px solid #afffe8;
+  border-radius: 50%;
+  width: 20px;
+  font: bold 14px/18px system-ui;
+}
+#menu {
+  display: none;
+}
+button,
+select {
+  touch-action: manipulation;
+}
+button {
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (hover: none) {
+  button:enabled:hover,
+  .card:enabled:hover {
+    transform: none;
+    filter: none;
+  }
+  button:enabled:active {
+    filter: brightness(1.4);
+    transform: scale(0.96);
+  }
+}
+@media (pointer: coarse), (max-width: 850px) {
+  button,
+  select {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  select {
+    font-size: 16px;
+  }
+  dialog {
+    padding: 16px;
+    max-height: 90dvh;
+    overscroll-behavior: contain;
+  }
 }
 .die.held {
-  translate: 0 -8px;
+  translate: 0 -4px;
   box-shadow:
     0 4px #107058,
     0 0 16px #54ffda;
@@ -582,119 +649,253 @@ select {
     width: 22%;
   }
 }
-@media (max-width: 850px) {
-  header,
-  nav {
+
+@media (max-width: 850px), (max-height: 500px) and (pointer: coarse) {
+  header {
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 5px;
+    padding: 3px 3%;
+    gap: 4px;
+  }
+  header strong {
+    font-size: clamp(15px, 4.6vw, 23px);
+  }
+  #menu {
+    display: block;
+    padding: 0 9px;
+    font-size: 14px;
+  }
+  #menu[aria-expanded="false"] + nav {
+    display: none;
+  }
+  nav {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  nav button,
+  nav [aria-pressed] {
+    padding: 3px;
+    font-size: 12px;
+  }
+  main {
+    width: 97%;
+    margin: 7px auto;
+    padding-bottom: env(safe-area-inset-bottom);
   }
   .arena {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
   }
   .moves {
     grid-area: 2/1/3/3;
+    padding: 8px;
   }
   .stats {
     flex-direction: row;
     align-items: center;
-  }
-  .portrait {
-    width: 40%;
-    border-radius: 7px;
-  }
-  .info {
     padding: 4px;
-    flex: 1;
-  }
-  .resources {
-    font-size: 12px;
-    gap: 3px;
-  }
-  .caption {
-    justify-content: center;
     gap: 4px;
   }
-  .controls {
-    justify-content: center;
-    text-align: center;
-  }
-  .dice {
-    flex-basis: 100%;
-    gap: 6px;
-  }
-  .buttons {
-    margin: auto;
-  }
-  .card {
-    width: 46%;
-  }
-  .tray,
-  aside {
-    padding: 12px;
-  }
-}
-@media (max-width: 550px) {
-  header {
-    padding: 8px;
-  }
-  nav button,
-  [aria-pressed] {
-    font-size: 12px;
-    padding: 6px;
-  }
-  .stats {
-    display: block;
-    padding: 4px;
-  }
   .portrait {
-    width: 100%;
-    aspect-ratio: 2/1;
+    width: 32%;
+    max-width: 82px;
+    border-radius: 7px;
   }
   .portrait small {
     font-size: 9px;
-    left: 2px;
-    top: 2px;
-    padding: 2px;
+    inset: auto 0 0;
+    padding: 1px;
+  }
+  .info {
+    padding: 0 3px 0 0;
+    flex: 1;
+    min-width: 0;
   }
   .info strong {
-    font-size: 15px;
+    font-size: clamp(12px, 3.35vw, 18px);
+  }
+  .resources {
+    font-size: clamp(10px, 2.9vw, 14px);
+    gap: 2px;
   }
   .bar {
     margin: 3px 0;
     font-size: 13px;
     height: 21px;
   }
+  em {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+  .caption {
+    gap: 3px;
+    margin: 0 1px 6px;
+  }
+  .caption strong {
+    font-size: clamp(11px, 3.3vw, 17px);
+  }
+  .caption span {
+    font-size: clamp(11px, 3.2vw, 15px);
+  }
   .tile {
+    gap: 3px;
+    min-height: 76px;
     padding: 5px 2px;
+  }
+  .tile .icon {
+    width: clamp(30px, 8.5vw, 44px);
   }
   .tile strong,
   .card strong {
-    font-size: 12px;
+    font-size: clamp(12px, 3.15vw, 16px);
   }
   .tile div span {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .tray,
+  aside {
+    margin-top: 7px;
+    padding: 9px 11px;
+  }
+  .controls {
+    justify-content: center;
+    text-align: center;
+    gap: 8px;
+  }
+  .controls > div:first-child {
+    width: 100%;
+    font-size: 13px;
+  }
+  h2 {
+    font-size: 20px;
+    margin: 2px 0;
+  }
+  .tray small {
     font-size: 11px;
   }
-  .caption span {
-    font-size: 11px;
+  .dice {
+    flex-basis: 100%;
+    gap: 7px;
+    margin: 3px 0;
+  }
+  .last {
+    font-size: 14px;
+  }
+  .buttons {
+    margin: auto;
+    gap: 7px;
+  }
+  .buttons button {
+    padding: 9px 12px;
+    font-size: 14px;
   }
   .card {
-    padding: 8px 4px;
-    gap: 4px;
-    min-height: 76px;
+    width: 47%;
+    padding: 8px 5px;
+    gap: 5px;
+    min-height: 74px;
   }
   .card .icon {
     width: 26%;
   }
   .handbar {
     justify-content: center;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .handbar button {
+    padding: 4px 7px;
+    font-size: 12px;
+  }
+  .cards {
+    gap: 12px;
+  }
+}
+@media (max-width: 550px) {
+  .handbar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .handbar small {
+    grid-column: span 2;
+  }
+  .handbar span {
+    text-align: center;
+    font-size: 12px;
   }
   .die {
-    width: 16%;
+    width: clamp(44px, 14vw, 62px);
   }
-  .die span {
+  .tray .row {
+    gap: 2px;
+  }
+}
+@media (max-width: 370px) {
+  .caption strong {
     font-size: 10px;
+  }
+  .tile strong {
+    font-size: 11px;
+  }
+  .tile div span {
+    font-size: 12px;
+  }
+  .buttons button {
+    padding: 6px 8px;
+  }
+  .tray small {
+    font-size: 10px;
+  }
+}
+@media (max-height: 500px) and (min-width: 650px) and (pointer: coarse) {
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(264px, 1fr);
+    gap: 7px;
+  }
+  .portrait {
+    max-width: 48px;
+  }
+  .info strong {
+    font-size: 14px;
+  }
+  .resources {
+    font-size: 12px;
+  }
+  .caption strong,
+  .caption span {
+    font-size: 12px;
+  }
+  .tile {
+    gap: 5px;
+  }
+  .tray {
+    margin: 0;
+    align-self: start;
+    position: sticky;
+    top: 5px;
+  }
+  aside {
+    grid-column: span 2;
+  }
+  .die {
+    width: 44px;
+  }
+  .dice {
+    gap: 4px;
+  }
+  .tile {
+    min-height: 64px;
+    flex-direction: row;
+  }
+  .tile .icon {
+    width: 26px;
+  }
+  .tile strong,
+  .tile div span {
+    font-size: 11px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
